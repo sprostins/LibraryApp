@@ -1,0 +1,61 @@
+{% extends "library/base.html" %}
+
+{% block title %}{{ reader.first_name }} {{ reader.last_name }} — LibraryApp{% endblock %}
+
+{% block content %}
+<a href="{% url 'readers' %}">← Atpakaļ uz lasītājiem</a>
+<h1 style="margin-top: 25px;">{{ reader.first_name }} {{ reader.last_name }}</h1>
+<a href="{% url 'edit_reader' reader_id %}">Rediģēt lasītāju</a>
+
+<div class="panel">
+    <h2>Informācija</h2>
+    <p>E-pasts: {{ reader.email }}</p>
+    <p>Tālrunis: {{ reader.phone }}</p>
+    <p>Reģistrēts: {{ reader.registration_date|date:"d.m.Y" }}</p>
+
+    <form method="post" action="{% url 'deactivate_reader' reader_id %}">
+        {% csrf_token %}
+        <button type="submit" class="danger" onclick="return confirm('Deaktivēt lasītāju?')">Deaktivēt lasītāju</button>
+    </form>
+</div>
+
+<div class="panel">
+    <h2>Izsniegtie izdevumi</h2>
+    <table>
+        <thead>
+            <tr><th>Izdevums</th><th>Izsniegts</th><th>Termiņš</th></tr>
+        </thead>
+        <tbody>
+            {% for loan in loans %}
+                <tr>
+                    <td>{{ loan.library_item_copy.library_item.title }} (#{{ loan.library_item_copy_id }})</td>
+                    <td>{{ loan.loan_date|date:"d.m.Y" }}</td>
+                    <td {% if loan.loan_due_date < today %}style="color: #b91c1c;"{% endif %}>{{ loan.loan_due_date|date:"d.m.Y" }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="3">Lasītājam nav izsniegtu izdevumu.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="panel">
+    <h2>Rezervācijas</h2>
+    <table>
+        <thead>
+            <tr><th>Izdevums</th><th>Rezervēts</th><th>Derīga līdz</th></tr>
+        </thead>
+        <tbody>
+            {% for reservation in reservations %}
+                <tr>
+                    <td>{{ reservation.library_item_copy.library_item.title }} (#{{ reservation.library_item_copy_id }})</td>
+                    <td>{{ reservation.reservation_date|date:"d.m.Y" }}</td>
+                    <td>{{ reservation.reservation_due_date|date:"d.m.Y" }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="3">Lasītājam nav aktīvu rezervāciju.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

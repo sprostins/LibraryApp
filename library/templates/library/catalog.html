@@ -1,0 +1,89 @@
+{% extends "library/base.html" %}
+
+{% block title %}Izdevumi — LibraryApp{% endblock %}
+
+{% block content %}
+<h1>Izdevumi</h1>
+<p class="subtitle">Bibliotēkas grāmatas un žurnāli</p>
+
+<p><a class="button" href="{% url 'add_item' %}">+ Pievienot izdevumu</a>
+<a href="{% url 'inactive_items' %}" style="margin-left: 15px;">Neaktīvie izdevumi →</a></p>
+
+<form method="get" class="filters">
+    <input type="text" name="search" placeholder="Meklēt pēc nosaukuma..." value="{{ search }}">
+
+    <select name="author">
+        <option value="">Visi autori</option>
+        {% for value in authors %}
+            <option value="{{ value }}" {% if value == author %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="publisher">
+        <option value="">Visi izdevēji</option>
+        {% for value in publishers %}
+            <option value="{{ value }}" {% if value == publisher %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="category">
+        <option value="">Visas nozares</option>
+        {% for value in categories %}
+            <option value="{{ value }}" {% if value == category %}selected{% endif %}>{{ value|title }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="type">
+        <option value="">Fiziski un elektroniski</option>
+        <option value="physical" {% if item_type == "physical" %}selected{% endif %}>Fiziski</option>
+        <option value="digital" {% if item_type == "digital" %}selected{% endif %}>Elektroniski</option>
+    </select>
+
+    <label style="align-self: center;">
+        <input type="checkbox" name="available" value="1" {% if available %}checked{% endif %}>
+        Tikai pieejamās
+    </label>
+
+    <select name="sort">
+        <option value="title" {% if sort == "title" %}selected{% endif %}>Kārtot pēc nosaukuma</option>
+        <option value="year" {% if sort == "year" %}selected{% endif %}>Kārtot pēc izdošanas gada</option>
+    </select>
+
+    <button type="submit">Meklēt</button>
+    <a href="{% url 'catalog' %}" style="align-self: center;">Notīrīt</a>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Nosaukums</th>
+            <th>Izdevums</th>
+            <th>Autors</th>
+            <th>Izdevējs</th>
+            <th>Nozare</th>
+            <th>Izdošanas gads</th>
+            <th>Veids</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+            <tr>
+                <td><a href="{% url 'item_detail' item.pk %}">{{ item.title }}</a></td>
+                {% if item.book %}
+                    <td>Grāmata</td>
+                    <td>{{ item.book.author }}</td>
+                {% else %}
+                    <td>Žurnāls Nr. {{ item.magazine.issue_number }}</td>
+                    <td>—</td>
+                {% endif %}
+                <td>{{ item.publisher }}</td>
+                <td>{{ item.category|title }}</td>
+                <td>{{ item.publication_year }}</td>
+                <td>{% if item.library_item_type == "digital" %}Elektronisks{% else %}Fizisks{% endif %}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7">Izdevumi nav atrasti.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

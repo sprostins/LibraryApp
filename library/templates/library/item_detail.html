@@ -1,0 +1,79 @@
+{% extends "library/base.html" %}
+
+{% block title %}{{ item.title }} — LibraryApp{% endblock %}
+
+{% block content %}
+<a href="{% url 'catalog' %}">← Atpakaļ uz izdevumiem</a>
+<h1 style="margin-top: 25px;">{{ item.title }}</h1>
+<a href="{% url 'edit_item' item_id %}">Rediģēt izdevumu</a>
+<p class="subtitle">{% if is_book %}Grāmata{% else %}Žurnāls{% endif %}</p>
+
+<div class="panel">
+    <h2>Informācija</h2>
+    <pre style="font-family: inherit; white-space: pre-wrap; line-height: 1.8;">{{ details }}</pre>
+
+    <form method="post" action="{% url 'deactivate_item' item_id %}">
+        {% csrf_token %}
+        <button type="submit" class="danger" onclick="return confirm('Deaktivēt izdevumu un visus tā eksemplārus?')">Deaktivēt izdevumu</button>
+    </form>
+</div>
+
+<div class="panel">
+    <h2>Eksemplāri</h2>
+
+    <form method="post" action="{% url 'add_copy' item_id %}" style="margin-bottom: 20px;">
+        {% csrf_token %}
+        <button type="submit">+ Pievienot eksemplāru</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr><th>Eksemplārs</th><th>Statuss</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for pk, copy in copies %}
+                <tr>
+                    <td>#{{ pk }}</td>
+                    <td>
+                        {% if not copy.active %}<span style="color: #b91c1c;">Neaktīvs</span>
+                        {% elif copy.status.value == "loaned" %}Izsniegts
+                        {% elif copy.status.value == "reserved" %}Rezervēts
+                        {% else %}Pieejams{% endif %}
+                    </td>
+                    <td>
+                        {% if not copy.active %}
+                            <form method="post" action="{% url 'activate_copy' pk %}" style="margin: 0;">
+                                {% csrf_token %}
+                                <button type="submit" class="success">Aktivēt</button>
+                            </form>
+                        {% elif copy.status.value == "available" %}
+                            <form method="post" action="{% url 'deactivate_copy' pk %}" style="margin: 0;">
+                                {% csrf_token %}
+                                <button type="submit" class="danger" onclick="return confirm('Deaktivēt eksemplāru?')">Deaktivēt</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="3">Eksemplāru vēl nav.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="panel">
+    <h2>Izsniegt vai rezervēt</h2>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+    {% if form.copy.field.choices and form.reader.field.choices %}
+        <form method="post">
+            {% csrf_token %}
+            {% include "library/_form_fields.html" %}
+            <button type="submit" name="action" value="loan">Izsniegt</button>
+            <button type="submit" name="action" value="reserve" style="background: #c98d0c;">Rezervēt</button>
+        </form>
+    {% else %}
+        <p>Nav pieejamu eksemplāru vai reģistrētu lasītāju.</p>
+    {% endif %}
+</div>
+{% endblock %}

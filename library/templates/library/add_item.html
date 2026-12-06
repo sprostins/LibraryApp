@@ -1,0 +1,37 @@
+{% extends "library/base.html" %}
+
+{% block title %}Pievienot izdevumu — LibraryApp{% endblock %}
+
+{% block content %}
+<a href="{% url 'catalog' %}">← Atpakaļ uz izdevumiem</a>
+<h1 style="margin-top: 25px;">Pievienot izdevumu</h1>
+
+<div class="panel">
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% include "library/_form_fields.html" %}
+        <button type="submit">Saglabāt</button>
+    </form>
+</div>
+
+<script>
+    const kindSelect = document.getElementById("id_kind");
+    const typeSelect = document.getElementById("id_library_item_type");
+    function show(name, visible) {
+        document.querySelector(`[data-field="${name}"]`).style.display = visible ? "" : "none";
+    }
+    function updateFields() {
+        const isBook = kindSelect.value === "book";
+        show("author", isBook);
+        show("isbn", isBook);
+        show("issue_number", !isBook);
+        show("issn", !isBook);
+        show("file", typeSelect.value === "digital");
+    }
+    kindSelect.addEventListener("change", updateFields);
+    typeSelect.addEventListener("change", updateFields);
+    updateFields();
+</script>
+{% endblock %}

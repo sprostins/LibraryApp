@@ -1,0 +1,33 @@
+{% extends "library/base.html" %}
+
+{% block title %}Neaktīvie izdevumi — LibraryApp{% endblock %}
+
+{% block content %}
+<a href="{% url 'catalog' %}">← Atpakaļ uz izdevumiem</a>
+<h1 style="margin-top: 25px;">Neaktīvie izdevumi</h1>
+<p class="subtitle">Aktivējot izdevumu, tā eksemplāri paliek neaktīvi, līdz tos aktivē atsevišķi</p>
+
+<table>
+    <thead>
+        <tr><th>Nosaukums</th><th>Izdevums</th><th>Izdevējs</th><th>Izdošanas gads</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+            <tr>
+                <td>{{ item.title }}</td>
+                <td>{% if item.book %}Grāmata ({{ item.book.author }}){% else %}Žurnāls Nr. {{ item.magazine.issue_number }}{% endif %}</td>
+                <td>{{ item.publisher }}</td>
+                <td>{{ item.publication_year }}</td>
+                <td>
+                    <form method="post" action="{% url 'activate_item' item.pk %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="success">Aktivēt</button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">Neaktīvu izdevumu nav.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

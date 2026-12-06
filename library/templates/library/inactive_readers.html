@@ -1,0 +1,32 @@
+{% extends "library/base.html" %}
+
+{% block title %}Neaktīvie lasītāji — LibraryApp{% endblock %}
+
+{% block content %}
+<a href="{% url 'readers' %}">← Atpakaļ uz lasītājiem</a>
+<h1 style="margin-top: 25px;">Neaktīvie lasītāji</h1>
+
+<table>
+    <thead>
+        <tr><th>Vārds, uzvārds</th><th>E-pasts</th><th>Tālrunis</th><th>Reģistrēts</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for reader in readers %}
+            <tr>
+                <td>{{ reader.first_name }} {{ reader.last_name }}</td>
+                <td>{{ reader.email }}</td>
+                <td>{{ reader.phone }}</td>
+                <td>{{ reader.registration_date|date:"d.m.Y" }}</td>
+                <td>
+                    <form method="post" action="{% url 'activate_reader' reader.pk %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="success">Aktivēt</button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">Neaktīvu lasītāju nav.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

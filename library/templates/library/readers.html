@@ -1,0 +1,50 @@
+{% extends "library/base.html" %}
+
+{% block title %}Lasītāji — LibraryApp{% endblock %}
+
+{% block content %}
+<h1>Lasītāji</h1>
+<p class="subtitle">Bibliotēkas lasītāju saraksts</p>
+
+<div class="panel">
+    <h2>Pievienot lasītāju</h2>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {% include "library/_form_fields.html" %}
+        <button type="submit">+ Pievienot lasītāju</button>
+    </form>
+</div>
+
+<p><a href="{% url 'inactive_readers' %}">Neaktīvie lasītāji →</a></p>
+
+<form method="get" class="filters">
+    <input type="text" name="search" placeholder="Meklēt pēc vārda un/vai uzvārda..." value="{{ search }}">
+    <button type="submit">Meklēt</button>
+    <a href="{% url 'readers' %}" style="align-self: center;">Notīrīt</a>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Vārds, uzvārds</th>
+            <th>E-pasts</th>
+            <th>Tālrunis</th>
+            <th>Reģistrēts</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for reader in readers %}
+            <tr>
+                <td><a href="{% url 'reader_detail' reader.pk %}">{{ reader.first_name }} {{ reader.last_name }}</a></td>
+                <td>{{ reader.email }}</td>
+                <td>{{ reader.phone }}</td>
+                <td>{{ reader.registration_date|date:"d.m.Y" }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="4">Lasītāji nav atrasti.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

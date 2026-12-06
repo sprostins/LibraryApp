@@ -1,0 +1,90 @@
+{% extends "library/base.html" %}
+
+{% block title %}Izsniegumi — LibraryApp{% endblock %}
+
+{% block content %}
+<h1>Izsniegumi</h1>
+<p class="subtitle">Izdevumi, kas šobrīd ir pie lasītājiem</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Izdevums</th>
+            <th>Eksemplārs</th>
+            <th>Lasītājs</th>
+            <th>Izsniegta</th>
+            <th>Termiņš</th>
+            <th>Digitālais PDF</th>
+            <th>Darbības</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for loan in loans %}
+            <tr>
+                <td>{{ loan.library_item_copy.library_item.title }}</td>
+                <td>#{{ loan.library_item_copy_id }}</td>
+                <td>{{ loan.reader.first_name }} {{ loan.reader.last_name }}</td>
+                <td>{{ loan.loan_date|date:"d.m.Y" }}</td>
+                <td {% if loan.loan_due_date < today %}style="color: #b91c1c;"{% endif %}>{{ loan.loan_due_date|date:"d.m.Y" }}</td>
+                <td>
+                    {% if loan.digital_url %}
+                        <input type="text" value="{{ loan.digital_url }}" readonly style="width: 170px;">
+                        <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.value)">Kopēt</button>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td>
+                    <form method="post" action="{% url 'extend_loan' loan.pk %}" style="margin-bottom: 8px;">
+                        {% csrf_token %}
+                        <input type="date" name="loan_due_date" min="{{ loan.loan_due_date|date:'Y-m-d' }}" required>
+                        <button type="submit">Pagarināt</button>
+                    </form>
+                    <form method="post" action="{% url 'return_loan' loan.pk %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit">Atgriezt</button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7">Šobrīd nav izsniegtu izdevumu.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+<style>
+    table {
+        width: 100%;
+    }
+
+    th, td {
+        vertical-align: middle;
+    }
+
+    td:nth-child(6) {
+        min-width: 230px;
+    }
+
+    td:nth-child(6) input {
+        width: 150px;
+        box-sizing: border-box;
+    }
+
+    th:last-child,
+    td:last-child {
+        min-width: 330px;
+        white-space: nowrap;
+    }
+
+    td:last-child form {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin: 0 8px 0 0;
+    }
+
+    td:last-child input {
+        width: 125px;
+        box-sizing: border-box;
+    }
+</style>
+{% endblock %}

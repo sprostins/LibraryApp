@@ -1,0 +1,44 @@
+{% extends "library/base.html" %}
+
+{% block title %}Rezervācijas — LibraryApp{% endblock %}
+
+{% block content %}
+<h1>Rezervācijas</h1>
+<p class="subtitle">Aktīvās rezervācijas (ne ilgākas par 7 dienām)</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Izdevums</th>
+            <th>Eksemplārs</th>
+            <th>Lasītājs</th>
+            <th>Rezervēts</th>
+            <th>Derīga līdz</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for reservation in reservations %}
+            <tr>
+                <td>{{ reservation.library_item_copy.library_item.title }}</td>
+                <td>#{{ reservation.library_item_copy_id }}</td>
+                <td>{{ reservation.reader.first_name }} {{ reservation.reader.last_name }}</td>
+                <td>{{ reservation.reservation_date|date:"d.m.Y" }}</td>
+                <td>{{ reservation.reservation_due_date|date:"d.m.Y" }}</td>
+                <td style="white-space: nowrap;">
+                    <form method="post" action="{% url 'loan_reservation' reservation.pk %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit">Izsniegt</button>
+                    </form>
+                    <form method="post" action="{% url 'cancel_reservation' reservation.pk %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="danger" onclick="return confirm('Atcelt rezervāciju?')">Atcelt</button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6">Aktīvu rezervāciju nav.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

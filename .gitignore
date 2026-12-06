@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Environment variables and secrets
+.env
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+
+# Django
+# Django
+staticfiles/
+media/*
+!media/library_items/
+!media/library_items/*.pdf

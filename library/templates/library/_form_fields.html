@@ -1,0 +1,12 @@
+<div class="form-grid">
+    {% for field in form %}
+        <div data-field="{{ field.name }}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {% for field_error in field.errors %}
+                <p style="color: #b91c1c;">{{ field_error }}</p>
+            {% endfor %}
+        </div>
+    {% endfor %}
+</div>

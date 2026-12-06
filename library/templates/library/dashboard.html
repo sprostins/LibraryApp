@@ -1,0 +1,23 @@
+{% extends "library/base.html" %}
+
+{% block title %}Kopsavilkums — LibraryApp{% endblock %}
+
+{% block content %}
+<h1>Kopsavilkums</h1>
+<p class="subtitle">Bibliotēkas galvenie rādītāji</p>
+
+<div class="dashboard-grid">
+    <div class="panel statistic">
+        <h3>Izdevumu skaits bibliotēkā</h3>
+        <p>{{ statistics.items }}</p>
+    </div>
+    <div class="panel statistic">
+        <h3>Šobrīd izsniegtie eksemplāri</h3>
+        <p>{{ statistics.loaned }}</p>
+    </div>
+    <div class="panel statistic">
+        <h3>Reģistrētie lasītāji</h3>
+        <p>{{ statistics.readers }}</p>
+    </div>
+</div>
+{% endblock %}

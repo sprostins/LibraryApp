@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}LibraryApp{% endblock %}</title>
+
+    <style>
+        /* Krāsas */
+        :root {
+            --bg: #f8f9fa;
+            --text: #343a40;
+            --muted: #6c757d;
+            --border: #ced4da;
+            --line: #e9ecef;
+
+            --primary: #495057;
+            --primary-hover: #343a40;
+            --link: #495057;
+
+            --sidebar-bg: #e9ecef;
+            --sidebar-text: #343a40;
+            --sidebar-active: #ced4da;
+
+            --danger: #b91c1c;
+            --danger-hover: #991b1b;
+            --success: #166534;
+            --success-hover: #14532d;
+
+            --msg-success-bg: #dcfce7;
+            --msg-success-text: #166534;
+            --msg-error-bg: #fee2e2;
+            --msg-error-text: #b91c1c;
+            --msg-warning-bg: #fef3c7;
+            --msg-warning-text: #92400e;
+            --msg-info-bg: #e9ecef;
+            --msg-info-text: #343a40;
+        }
+
+        /* Pamats */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            color: var(--link);
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            margin-bottom: 35px;
+        }
+
+        /* Izkārtojums */
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            padding: 30px 18px;
+        }
+
+        .sidebar h2 {
+            margin: 0 12px 35px;
+            font-size: 25px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            padding: 14px 16px;
+            margin-bottom: 6px;
+            border-radius: 7px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: var(--sidebar-active);
+            color: var(--text);
+        }
+
+        .content {
+            flex: 1;
+            min-width: 0;
+            padding: 45px 55px;
+        }
+
+        .panel {
+            background: white;
+            padding: 28px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        /* Paziņojumi (Django messages) */
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            margin: 0 0 10px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            background: var(--msg-info-bg);
+            color: var(--msg-info-text);
+        }
+
+        .message.success {
+            background: var(--msg-success-bg);
+            color: var(--msg-success-text);
+        }
+
+        .message.error {
+            background: var(--msg-error-bg);
+            color: var(--msg-error-text);
+        }
+
+        .message.warning {
+            background: var(--msg-warning-bg);
+            color: var(--msg-warning-text);
+        }
+
+        /* Formu kļūdas u.c. ārpus paziņojumiem */
+        .error {
+            padding: 12px 16px;
+            border-radius: 6px;
+            background: var(--msg-error-bg);
+            color: var(--msg-error-text);
+        }
+
+        /* Formas un pogas */
+        input,
+        select,
+        button {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        button,
+        .button {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .button {
+            padding: 12px 18px;
+        }
+
+        button:hover,
+        .button:hover {
+            background: var(--primary-hover);
+        }
+
+        button.danger,
+        .button.danger {
+            background: var(--danger);
+        }
+
+        button.danger:hover,
+        .button.danger:hover {
+            background: var(--danger-hover);
+        }
+
+        button.success,
+        .button.success {
+            background: var(--success);
+        }
+
+        button.success:hover,
+        .button.success:hover {
+            background: var(--success-hover);
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .form-grid label {
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .form-grid input,
+        .form-grid select {
+            width: 100%;
+        }
+
+        /* Tabulas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th,
+        td {
+            padding: 16px;
+            text-align: left;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--line);
+        }
+
+        th {
+            background: #e9ecef;
+        }
+
+        /* Darbību šūna: vairākas formas vienā rindā */
+        .actions-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .actions-wrap form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .actions-wrap input,
+        .actions-wrap button {
+            height: 44px;
+        }
+
+        /* Kopsavilkums */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .statistic {
+            text-align: center;
+            margin-bottom: 0;
+        }
+
+        .statistic h3 {
+            color: var(--muted);
+            font-size: 17px;
+            font-weight: normal;
+        }
+
+        .statistic p {
+            font-size: 42px;
+            font-weight: bold;
+            margin: 15px 0 0;
+        }
+
+        /* Mazi ekrāni */
+        @media (max-width: 800px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+
+            .sidebar h2 {
+                margin-bottom: 15px;
+            }
+
+            .content {
+                padding: 25px 18px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+
+        <aside class="sidebar">
+            <h2>LibraryApp</h2>
+
+            <nav>
+                {% with name=request.resolver_match.url_name %}
+                <a href="{% url 'dashboard' %}" class="{% if name == 'dashboard' %}active{% endif %}">Kopsavilkums</a>
+                <a href="{% url 'catalog' %}" class="{% if name == 'catalog' or name == 'item_detail' or name == 'add_item' or name == 'inactive_items' %}active{% endif %}">Izdevumi</a>
+                <a href="{% url 'readers' %}" class="{% if name == 'readers' or name == 'reader_detail' or name == 'inactive_readers' %}active{% endif %}">Lasītāji</a>
+                <a href="{% url 'reservations' %}" class="{% if name == 'reservations' %}active{% endif %}">Rezervācijas</a>
+                <a href="{% url 'loans' %}" class="{% if name == 'loans' %}active{% endif %}">Izsniegumi</a>
+                {% endwith %}
+            </nav>
+        </aside>
+
+        <main class="content">
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <p class="message {{ message.tags }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+        </main>
+
+    </div>
+</body>
+</html>
