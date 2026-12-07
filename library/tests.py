@@ -129,7 +129,7 @@ class TestLibraryFlow:
         magazine = self.add_magazine()
         response = self.client.get(reverse('item_detail', args=[magazine.pk]))
         assert response.status_code == 200
-        assert b'Magazine:' in response.content
+        assert 'Žurnāls:'.encode('utf-8') in response.content
         reader = self.add_reader()
         other = self.add_reader("Anna", "Kalniņa", "anna@example.com")
         self.client.post(reverse("add_copy", args=[magazine.pk]))
